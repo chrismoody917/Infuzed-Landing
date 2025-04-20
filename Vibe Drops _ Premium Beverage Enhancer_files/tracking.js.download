@@ -1,0 +1,208 @@
+// Conversion Tracking Script for Vibe Drops Landing Page
+
+// Facebook Pixel Code
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', 'PIXEL_ID_PLACEHOLDER'); // Replace with actual pixel ID when implemented
+fbq('track', 'PageView');
+
+// Google Analytics 4 Code
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'GA4_MEASUREMENT_ID_PLACEHOLDER'); // Replace with actual GA4 ID when implemented
+
+// UTM Parameter Handling
+document.addEventListener('DOMContentLoaded', function() {
+    // Get UTM parameters from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const utmSource = urlParams.get('utm_source');
+    const utmMedium = urlParams.get('utm_medium');
+    const utmCampaign = urlParams.get('utm_campaign');
+    const utmTerm = urlParams.get('utm_term');
+    const utmContent = urlParams.get('utm_content');
+    
+    // Store UTM parameters in localStorage
+    if (utmSource) localStorage.setItem('utm_source', utmSource);
+    if (utmMedium) localStorage.setItem('utm_medium', utmMedium);
+    if (utmCampaign) localStorage.setItem('utm_campaign', utmCampaign);
+    if (utmTerm) localStorage.setItem('utm_term', utmTerm);
+    if (utmContent) localStorage.setItem('utm_content', utmContent);
+    
+    // Add UTM parameters to all CTA links
+    const ctaLinks = document.querySelectorAll('a[href*="tryinfuzed.com"]');
+    ctaLinks.forEach(link => {
+        const url = new URL(link.href);
+        if (utmSource) url.searchParams.set('utm_source', utmSource);
+        if (utmMedium) url.searchParams.set('utm_medium', utmMedium);
+        if (utmCampaign) url.searchParams.set('utm_campaign', utmCampaign);
+        if (utmTerm) url.searchParams.set('utm_term', utmTerm);
+        if (utmContent) url.searchParams.set('utm_content', utmContent);
+        link.href = url.toString();
+    });
+});
+
+// Conversion Event Tracking
+document.addEventListener('DOMContentLoaded', function() {
+    // Track CTA button clicks
+    const ctaButtons = document.querySelectorAll('.btn-primary');
+    ctaButtons.forEach((button, index) => {
+        button.addEventListener('click', function() {
+            // Facebook Pixel event
+            fbq('track', 'Lead', {
+                content_name: 'CTA Click',
+                content_category: 'Button',
+                button_position: index
+            });
+            
+            // Google Analytics event
+            gtag('event', 'cta_click', {
+                'event_category': 'engagement',
+                'event_label': button.textContent.trim(),
+                'button_position': index
+            });
+            
+            // If this is a redirect to the main site, track as conversion
+            if (button.href && button.href.includes('tryinfuzed.com')) {
+                fbq('track', 'InitiateCheckout');
+                gtag('event', 'conversion', {
+                    'send_to': 'AW-CONVERSION_ID_PLACEHOLDER/CONVERSION_LABEL_PLACEHOLDER', // Replace with actual values
+                    'event_callback': function() {
+                        // Optional callback function
+                    }
+                });
+            }
+        });
+    });
+    
+    // Track scroll depth
+    let scrollDepthMarkers = [25, 50, 75, 90];
+    let scrollDepthTracked = {};
+    
+    window.addEventListener('scroll', function() {
+        const scrollPercent = Math.round((window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100);
+        
+        scrollDepthMarkers.forEach(marker => {
+            if (scrollPercent >= marker && !scrollDepthTracked[marker]) {
+                scrollDepthTracked[marker] = true;
+                
+                // Google Analytics event
+                gtag('event', 'scroll_depth', {
+                    'event_category': 'engagement',
+                    'event_label': marker + '%',
+                    'non_interaction': true
+                });
+            }
+        });
+    });
+    
+    // Track time on page
+    const timeIntervals = [30, 60, 120, 300]; // seconds
+    let timeOnPageTracked = {};
+    
+    timeIntervals.forEach(interval => {
+        setTimeout(() => {
+            if (!timeOnPageTracked[interval]) {
+                timeOnPageTracked[interval] = true;
+                
+                // Google Analytics event
+                gtag('event', 'time_on_page', {
+                    'event_category': 'engagement',
+                    'event_label': interval + ' seconds',
+                    'non_interaction': true
+                });
+            }
+        }, interval * 1000);
+    });
+});
+
+// Exit Intent Popup
+document.addEventListener('DOMContentLoaded', function() {
+    let exitPopupShown = false;
+    
+    document.addEventListener('mouseleave', function(e) {
+        // If the mouse leaves the top of the page and popup hasn't been shown yet
+        if (e.clientY < 5 && !exitPopupShown && !localStorage.getItem('exitPopupShown')) {
+            exitPopupShown = true;
+            localStorage.setItem('exitPopupShown', 'true');
+            
+            // Create and show exit popup
+            const popup = document.createElement('div');
+            popup.className = 'exit-popup';
+            popup.innerHTML = `
+                <div class="exit-popup-content">
+                    <span class="close-popup">&times;</span>
+                    <h3>Wait! Don't Miss Out!</h3>
+                    <p>Get 10% off your first order of Vibe Drops!</p>
+                    <a href="https://tryinfuzed.com" class="btn btn-primary">Claim Offer</a>
+                </div>
+            `;
+            document.body.appendChild(popup);
+            
+            // Track popup display
+            fbq('track', 'Lead', {content_name: 'Exit Popup Shown'});
+            gtag('event', 'exit_popup_shown', {
+                'event_category': 'engagement'
+            });
+            
+            // Close popup functionality
+            document.querySelector('.close-popup').addEventListener('click', function() {
+                popup.style.display = 'none';
+                
+                // Track popup closed
+                gtag('event', 'exit_popup_closed', {
+                    'event_category': 'engagement'
+                });
+            });
+            
+            // Track popup CTA click
+            popup.querySelector('.btn').addEventListener('click', function() {
+                fbq('track', 'Lead', {content_name: 'Exit Popup CTA Click'});
+                gtag('event', 'exit_popup_click', {
+                    'event_category': 'conversion'
+                });
+            });
+        }
+    });
+});
+
+// Add CSS for exit popup
+const popupStyles = document.createElement('style');
+popupStyles.innerHTML = `
+    .exit-popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    .exit-popup-content {
+        background-color: white;
+        padding: 30px;
+        border-radius: 8px;
+        max-width: 400px;
+        text-align: center;
+        position: relative;
+    }
+    
+    .close-popup {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 24px;
+        cursor: pointer;
+    }
+`;
+document.head.appendChild(popupStyles);

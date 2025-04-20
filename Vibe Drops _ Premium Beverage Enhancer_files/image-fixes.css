@@ -1,0 +1,19 @@
+/* Fix for Font Awesome icons */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css');
+
+/* Update image paths */
+.hero-image img, .product-image img {
+    content: url('/images/vibe-drops-bottle.png');
+}
+
+.reason-card:nth-child(1) img {
+    content: url('/images/reason-1.jpg');
+}
+
+.reason-card:nth-child(2) img {
+    content: url('/images/reason-2.jpg');
+}
+
+.reason-card:nth-child(3) img {
+    content: url('/images/reason-3.jpg');
+}
